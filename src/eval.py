@@ -1,62 +1,90 @@
-import os, sys, json
+import json
+import os
+import re
 import numpy as np
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
-from citation_rag_res_schema import RAGResponse
 
 load_dotenv()
-if len(sys.argv) < 2:
-    sys.exit('Usage: uv run src/ask.py "your question"')
-
-question = " ".join(sys.argv[1:])
 client = genai.Client()
 
-def embed(text, task):
-    res = client.models.embed_content(
-        model="gemini-embedding-001",
-        contents=text,
-        config=types.EmbedContentConfig(task_type=task),
-    )
-    return res.embeddings[0].values
+EMBED_MODEL = "text-embedding-004"  # match the exact model used in your ask.py
+VECTOR_STORE_PATH = "vector_store.json"
+GOLDEN_PATH = "golden.json"
 
-# 1. Load or build index (v1: 400 chars, 100 overlap + filename)
-if os.path.exists("vector_store.json"):
-    index = json.load(open("vector_store.json", encoding="utf-8"))
-else:
-    index = []
-    for fname in sorted(os.listdir("docs")):
-        if not fname.endswith((".txt", ".md")):
-            continue
-        text = open(os.path.join("docs", fname), encoding="utf-8").read().strip()
-        for i, start in enumerate(range(0, len(text), 300)):
-            chunk = text[start : start + 400]
-            index.append({
-                "chunk_id": f"{fname}_chunk_{i}",
-                "source_file": fname,
-                "text": chunk,
-                "embedding": embed(f"Source: {fname}\n{chunk}", "RETRIEVAL_DOCUMENT"),
-            })
-    json.dump(index, open("vector_store.json", "w", encoding="utf-8"))
 
-# 2. Retrieve top 5 chunks
-q_vec = embed(question, "RETRIEVAL_QUERY")
-top5 = sorted(index, key=lambda c: np.dot(q_vec, c["embedding"]), reverse=True)[:5]
+def load_json(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
 
-# 3. Ask Gemini
-context = "\n\n".join(f"[{c['source_file']} | {c['chunk_id']}]\n{c['text']}" for c in top5)
-res = client.models.generate_content(
-    model="gemini-3.5-flash-lite",
-    contents=f"Context:\n{context}\nQuestion: {question}",
-    config=types.GenerateContentConfig(
-        system_instruction="Answer ONLY using context. If missing, say 'I don't know.' with empty citations. Cite source_file and chunk_id.",
-        response_mime_type="application/json",
-        response_schema=RAGResponse,
-        temperature=0.0,
-    ),
-)
-result = RAGResponse.model_validate_json(res.text)
 
-# 4. Print result
-print("\n=== ANSWER ===\n" + result.answer + "\n\n=== CITATIONS ===")
-print("\n".join(f"- {c.source_file} ({c.chunk_id})" for c in result.citations) or "None (Refusal)")
+def embed_query(text: str) -> np.ndarray:
+    res = client.models.embed_content(model=EMBED_MODEL, contents=text)
+    vec = np.array(res.embeddings[0].values, dtype=np.float32)
+    return vec / (np.linalg.norm(vec) + 1e-10)
+
+
+def keyword_overlap_score(query: str, chunk_text: str) -> float:
+    q_tokens = set(re.findall(r"\w+", query.lower()))
+    c_tokens = set(re.findall(r"\w+", chunk_text.lower()))
+    if not q_tokens:
+        return 0.0
+    return len(q_tokens & c_tokens) / len(q_tokens)
+
+
+def retrieve_top_k(query: str, store: list, k: int = 5, mode: str = "v0"):
+    q_vec = embed_query(query)
+    scored = []
+    for item in store:
+        c_vec = np.array(item["embedding"], dtype=np.float32)
+        c_vec = c_vec / (np.linalg.norm(c_vec) + 1e-10)
+        cos_sim = float(np.dot(q_vec, c_vec))
+
+        if mode == "v0":
+            score = cos_sim
+        else:
+            # v1 change: Hybrid retrieval (80% semantic cosine + 20% lexical keyword overlap)
+            kw_sim = keyword_overlap_score(query, item["text"])
+            score = 0.8 * cos_sim + 0.2 * kw_sim
+
+        scored.append((score, item["source_file"], item["chunk_id"]))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return scored[:k]
+
+
+def evaluate(mode: str = "v0", refusal_threshold: float = 0.55):
+    store = load_json(VECTOR_STORE_PATH)
+    golden = load_json(GOLDEN_PATH)
+
+    by_type = {}
+    all_recalls = []
+
+    for row in golden:
+        q = row["question"]
+        q_type = row.get("question_type", "unknown")
+        expected = set(row.get("expected_sources", row.get("source_files", [])))
+
+        top5 = retrieve_top_k(q, store, k=5, mode=mode)
+        top_score = top5[0][0]
+        retrieved_files = {f for _, f, _ in top5}
+
+        if len(expected) == 0:
+            # Unanswerable question: correct if top score is below refusal threshold
+            recall = 1.0 if top_score < refusal_threshold else 0.0
+        else:
+            hits = len(expected & retrieved_files)
+            recall = hits / len(expected)
+
+        all_recalls.append(recall)
+        by_type.setdefault(q_type, []).append(recall)
+
+    print(f"\n=== {mode.upper()} RETRIEVAL EVAL (Recall@5) ===")
+    print(f"Overall Recall@5: {np.mean(all_recalls):.3f} ({len(all_recalls)} questions)")
+    for t, vals in by_type.items():
+        print(f"  - {t}: {np.mean(vals):.3f} ({len(vals)} questions)")
+
+
+if __name__ == "__main__":
+    evaluate(mode="v0")
+    evaluate(mode="v1")
