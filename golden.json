@@ -1,0 +1,144 @@
+[
+  {
+    "id": "Q01",
+    "type": "direct",
+    "question": "[Replace with a direct fact question from 01_attendance_policy.md]",
+    "expected_answer": "[Replace with the exact answer from 01_attendance_policy.md]",
+    "expected_sources": ["01_attendance_policy.md"]
+  },
+  {
+    "id": "Q02",
+    "type": "direct",
+    "question": "[Replace with a direct fact question from 02_grading_rubric.md]",
+    "expected_answer": "[Replace with the exact answer from 02_grading_rubric.md]",
+    "expected_sources": ["02_grading_rubric.md"]
+  },
+  {
+    "id": "Q03",
+    "type": "direct",
+    "question": "[Replace with a direct fact question from 03_syllabus_schedule.md]",
+    "expected_answer": "[Replace with the exact answer from 03_syllabus_schedule.md]",
+    "expected_sources": ["03_syllabus_schedule.md"]
+  },
+  {
+    "id": "Q04",
+    "type": "direct",
+    "question": "[Replace with a direct fact question from 10_office_hours_support.md]",
+    "expected_answer": "[Replace with the exact answer from 10_office_hours_support.md]",
+    "expected_sources": ["10_office_hours_support.md"]
+  },
+  {
+    "id": "Q05",
+    "type": "multi_hop",
+    "question": "[Replace with a question combining facts from 01_attendance_policy.md and 02_grading_rubric.md]",
+    "expected_answer": "[Replace with the combined answer from both files]",
+    "expected_sources": ["01_attendance_policy.md", "02_grading_rubric.md"]
+  },
+  {
+    "id": "Q06",
+    "type": "multi_hop",
+    "question": "[Replace with a question combining facts from 04_chunking_strategies.md and 05_embeddings_cosine_similarity.md]",
+    "expected_answer": "[Replace with the combined answer from both files]",
+    "expected_sources": ["04_chunking_strategies.md", "05_embeddings_cosine_similarity.md"]
+  },
+  {
+    "id": "Q07",
+    "type": "multi_hop",
+    "question": "[Replace with a question combining facts from 06_vector_search_indexing.md and 07_prompt_grounding_citations.md]",
+    "expected_answer": "[Replace with the combined answer from both files]",
+    "expected_sources": ["06_vector_search_indexing.md", "07_prompt_grounding_citations.md"]
+  },
+  {
+    "id": "Q08",
+    "type": "multi_hop",
+    "question": "[Replace with a question combining facts from 08_rag_evaluation_metrics.md and 09_academic_integrity.md]",
+    "expected_answer": "[Replace with the combined answer from both files]",
+    "expected_sources": ["08_rag_evaluation_metrics.md", "09_academic_integrity.md"]
+  },
+  {
+    "id": "Q09",
+    "type": "paraphrased",
+    "question": "[Replace with a reworded question using synonyms for a concept in 04_chunking_strategies.md]",
+    "expected_answer": "[Replace with the exact answer from 04_chunking_strategies.md]",
+    "expected_sources": ["04_chunking_strategies.md"]
+  },
+  {
+    "id": "Q10",
+    "type": "paraphrased",
+    "question": "[Replace with a reworded question using synonyms for a concept in 05_embeddings_cosine_similarity.md]",
+    "expected_answer": "[Replace with the exact answer from 05_embeddings_cosine_similarity.md]",
+    "expected_sources": ["05_embeddings_cosine_similarity.md"]
+  },
+  {
+    "id": "Q11",
+    "type": "paraphrased",
+    "question": "[Replace with a reworded question using synonyms for a concept in 07_prompt_grounding_citations.md]",
+    "expected_answer": "[Replace with the exact answer from 07_prompt_grounding_citations.md]",
+    "expected_sources": ["07_prompt_grounding_citations.md"]
+  },
+  {
+    "id": "Q12",
+    "type": "paraphrased",
+    "question": "[Replace with a reworded question using synonyms for a concept in 08_rag_evaluation_metrics.md]",
+    "expected_answer": "[Replace with the exact answer from 08_rag_evaluation_metrics.md]",
+    "expected_sources": ["08_rag_evaluation_metrics.md"]
+  },
+  {
+    "id": "Q13",
+    "type": "edge_case",
+    "question": "[Replace with a boundary/exception rule question from 01_attendance_policy.md]",
+    "expected_answer": "[Replace with the exact rule/exception from 01_attendance_policy.md]",
+    "expected_sources": ["01_attendance_policy.md"]
+  },
+  {
+    "id": "Q14",
+    "type": "edge_case",
+    "question": "[Replace with a boundary/exception rule question from 02_grading_rubric.md]",
+    "expected_answer": "[Replace with the exact rule/exception from 02_grading_rubric.md]",
+    "expected_sources": ["02_grading_rubric.md"]
+  },
+  {
+    "id": "Q15",
+    "type": "edge_case",
+    "question": "[Replace with a boundary/exception rule question from 09_academic_integrity.md]",
+    "expected_answer": "[Replace with the exact rule/exception from 09_academic_integrity.md]",
+    "expected_sources": ["09_academic_integrity.md"]
+  },
+  {
+    "id": "Q16",
+    "type": "edge_case",
+    "question": "[Replace with a boundary/exception rule question from 10_office_hours_support.md]",
+    "expected_answer": "[Replace with the exact rule/exception from 10_office_hours_support.md]",
+    "expected_sources": ["10_office_hours_support.md"]
+  },
+  {
+    "id": "Q17",
+    "type": "unanswerable",
+    "question": "What is the campus parking fee for enrolled students?",
+    "expected_answer": "I don't know.",
+    "expected_sources": []
+  },
+  {
+    "id": "Q18",
+    "type": "unanswerable",
+    "question": "Which brand of laptop is provided for free to Cohort 37 students?",
+    "expected_answer": "I don't know.",
+    "expected_sources": []
+  },
+  {
+    "id": "Q19",
+    "type": "unanswerable",
+    "question": "What is the cafeteria menu during weekend workshops?",
+    "expected_answer": "I don't know.",
+    "expected_sources": []
+  },
+  {
+    "id": "Q20",
+    "type": "unanswerable",
+    "question": "How much is the international travel stipend for the final project?",
+    "expected_answer": "I don't know.",
+    "expected_sources": []
+  }
+]
+
+

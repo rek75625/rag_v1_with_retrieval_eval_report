@@ -1,0 +1,17 @@
+[project]
+name = "rag-v1-with-retrieval-eval-report"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "rek75625", email = "rekhan7562@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+rag-v1-with-retrieval-eval-report = "rag_v1_with_retrieval_eval_report:main"
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14.0"]
+build-backend = "uv_build"
