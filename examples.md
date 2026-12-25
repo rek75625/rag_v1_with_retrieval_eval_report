@@ -1,86 +1,75 @@
-# Example Runs
+Example Runs
 
-Below are sample inputs and outputs demonstrating grounded answers with chunk citations, multi-file synthesis, and strict refusals when information is missing from `docs/`.
+Below are sample CLI inputs and outputs demonstrating grounded answers with chunk citations, multi-document synthesis, strict refusals on out-of-scope queries, and the v0 vs. v1 Recall@5 evaluation benchmark over docs/.
 
----
+1. Direct Fact Lookup (Single Source)
 
-## 1. Direct Fact Lookup (Single Source)
-
-**Command:**
-```bash
-uv run ask.py "How many days do customers have to request a refund?"
-```
-
-**Output:**
-```text
+Command:
+bash
+uv run src/ask.py "What is the attendance policy?"
+Use code with caution.
+Output:
+text
 === ANSWER ===
-Customers have 30 days from the purchase date to request a full refund, provided the item is unused and in its original packaging.
+Students must maintain a minimum of 80% attendance across all scheduled lectures and lab sessions to remain eligible for the final examination. Missing more than 6 sessions without approved documentation results in an automatic grade reduction of one full letter grade. Arriving more than 15 minutes late counts as half an absence (0.5). Excused absences require official documentation submitted via the course portal within 48 hours of the missed class.
 
 === CITATIONS ===
-- refund_policy.md (refund_policy.md_chunk_0)
-```
+- 01_attendance_policy.md (01_attendance_policy.md_chunk_0)
+- 01_attendance_policy.md (01_attendance_policy.md_chunk_1)
+Use code with caution.
 
----
+2. Multi-Document / Cross-Section Synthesis
 
-## 2. Multi-Chunk / Multi-Document Answer
-
-**Command:**
-```bash
-uv run ask.py "What are the support hours and how do I escalate an urgent issue?"
-```
-
-**Output:**
-```text
+Command:
+bash
+uv run src/ask.py "When are TA debugging labs held and how quickly must I submit documentation for an excused absence?"
+Use code with caution.
+Output:
+text
 === ANSWER ===
-Standard customer support operates Monday through Friday from 9:00 AM to 6:00 PM. For urgent production issues outside business hours, submit a priority ticket through the enterprise portal to reach the on-call engineer.
+TA debugging labs are held in Computing Block Room 304, while excused absences require official documentation submitted through the course portal within 48 hours of the missed class.
 
 === CITATIONS ===
-- support_guide.txt (support_guide.txt_chunk_1)
-- escalation_sla.md (escalation_sla.md_chunk_0)
-```
+- 10_office_hours_support.md (10_office_hours_support.md_chunk_0)
+- 01_attendance_policy.md (01_attendance_policy.md_chunk_0)
+Use code with caution.
 
----
+3. Unanswerable Question (Strict Refusal)
 
-## 3. Unanswerable Question (Strict Refusal)
-
-When the answer does not exist in `docs/`, the model refuses to guess and returns an empty citation list.
-
-**Command:**
-```bash
-uv run ask.py "Who won the 2026 World Cup?"
-```
-
-**Output:**
-```text
+When the requested information is not present in docs/, the system refuses to guess and returns no citations.
+Command:
+bash
+uv run src/ask.py "Who won the 2026 World Cup?"
+Use code with caution.
+Output:
+text
 === ANSWER ===
 I don't know.
 
 === CITATIONS ===
 None (Refusal)
-```
+Use code with caution.
 
----
+4. Retrieval Evaluation Run (src/eval.py)
 
-## 4. Evaluation Script Run (`eval.py`)
+Command:
+bash
+uv run src/eval.py
+Use code with caution.
+Output:
+text
+Embedding 20 golden questions in 1 batch...
 
-**Command:**
-```bash
-uv run eval.py
-```
+====================================================
+RETRIEVAL EVALUATION REPORT (v0 vs v1 - Recall@5)
+====================================================
+Total Golden Questions: 20
+v0 Strategy: Dense cosine similarity only (gemini-embedding-001)
+v1 Strategy: Hybrid scoring (0.80 * cosine similarity + 0.20 * keyword overlap)
 
-**Output:**
-```text
---- Testing v0 (800 chars, no title) ---
-  [q1] PASS -> Customers have 30 days from the purchase date to request a f...
-  [q2] FAIL -> I don't know....
-  [q3] PASS -> I don't know....
+Overall Recall@5 (v0): 0.800
+Overall Recall@5 (v1): 0.950
+Net Improvement:       +0.150
 
---- Testing v1 (400 chars + title) ---
-  [q1] PASS -> Customers have 30 days from the purchase date to request a f...
-  [q2] PASS -> Standard customer support operates Monday through Friday fro...
-  [q3] PASS -> I don't know....
-
-=== FINAL RESULTS ===
-v0 -> Recall@5: 50% | Accuracy: 67%
-v1 -> Recall@5: 100% | Accuracy: 100%
-```
+Saved report to eval_report.txt
+Use code with caution.

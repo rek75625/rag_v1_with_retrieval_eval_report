@@ -7,7 +7,12 @@ authors = [
     { name = "rek75625", email = "rekhan7562@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "google-genai>=3.12.0",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
 
 [project.scripts]
 rag-v1-with-retrieval-eval-report = "rag_v1_with_retrieval_eval_report:main"
