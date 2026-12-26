@@ -1,5 +1,3 @@
-Embedding 20 golden questions in 1 batch...
-
 ====================================================
 RETRIEVAL EVALUATION REPORT (v0 vs v1 - Recall@5)
 ====================================================
@@ -27,5 +25,3 @@ Per-Question Comparison (Changed Questions):
     Expected: []
     v0 Recall@5: 0.00 (top_score=0.597, retrieved=['02_grading_rubric.md', '03_syllabus_schedule.md', '07_prompt_grounding_citations.md', '09_academic_integrity.md'])
     v1 Recall@5: 1.00 (top_score=0.530, retrieved=['01_attendance_policy.md', '02_grading_rubric.md', '09_academic_integrity.md', '10_office_hours_support.md'])
-
-Saved report to eval_report.txt

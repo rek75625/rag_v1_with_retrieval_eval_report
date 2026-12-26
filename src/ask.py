@@ -43,18 +43,28 @@ else:
 q_vec = embed(question, "RETRIEVAL_QUERY")
 top5 = sorted(index, key=lambda c: np.dot(q_vec, c["embedding"]), reverse=True)[:5]
 
-# 3. Ask Gemini
+# 3. Ask Gemini (with automatic fallback on 503 overload)
 context = "\n\n".join(f"[{c['source_file']} | {c['chunk_id']}]\n{c['text']}" for c in top5)
-res = client.models.generate_content(
-    model="gemini-3.5-flash-lite",
-    contents=f"Context:\n{context}\nQuestion: {question}",
-    config=types.GenerateContentConfig(
-        system_instruction="Answer ONLY using context. If missing, say 'I don't know.' with empty citations. Cite source_file and chunk_id.",
-        response_mime_type="application/json",
-        response_schema=RAGResponse,
-        temperature=0.0,
-    ),
+cfg = types.GenerateContentConfig(
+    system_instruction="Answer ONLY using context. If missing, say 'I don't know.' with empty citations. Cite source_file and chunk_id.",
+    response_mime_type="application/json",
+    response_schema=RAGResponse,
+    temperature=0.0,
 )
+
+for model_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash"]:
+    try:
+        res = client.models.generate_content(
+            model=model_name,
+            contents=f"Context:\n{context}\nQuestion: {question}",
+            config=cfg,
+        )
+        break
+    except Exception as e:
+        if "503" in str(e) or "UNAVAILABLE" in str(e):
+            continue
+        raise
+
 result = RAGResponse.model_validate_json(res.text)
 
 # 4. Print result

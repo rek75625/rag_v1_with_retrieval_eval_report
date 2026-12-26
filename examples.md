@@ -71,5 +71,8 @@ Overall Recall@5 (v0): 0.800
 Overall Recall@5 (v1): 0.950
 Net Improvement:       +0.150
 
-Saved report to eval_report.txt
-Use code with caution.
+uv run src/ask.py "What is the minimum attendance required to remain eligible for the final examination?"
+uv run src/ask.py "What is polymorphism in Python?"
+uv run src/ask.py "What is the campus parking fee for enrolled students?"
+
+
